@@ -253,6 +253,23 @@
         </exclusion>
       </exclusions>
     </dependency>
+    <!--
+      hive-jdbc calls libthrift's THttpClient in HTTP mode, and libthrift 0.24 only accepts an
+      httpclient5 client. Declare httpclient5/httpcore5 explicitly because the libthrift POM that
+      the ODP repositories serve has no dependencies, so they are not pulled in transitively.
+    -->
+    <dependency>
+      <groupId>org.apache.httpcomponents.client5</groupId>
+      <artifactId>httpclient5</artifactId>
+      <version>${httpclient5.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.httpcomponents.core5</groupId>
+      <artifactId>httpcore5</artifactId>
+      <version>${httpcore5.version}</version>
+      <scope>test</scope>
+    </dependency>
     <dependency>
       <groupId>commons-lang</groupId>
       <artifactId>commons-lang</artifactId>

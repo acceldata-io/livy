@@ -174,6 +174,20 @@ class ThriftHttpServlet(
   }
 
   /**
+   * libthrift 0.16's `TServlet` routed GET (and, through `HttpServlet#doHead`, HEAD) requests to
+   * `doPost`. An unauthenticated probe such as a load balancer health check or a SPNEGO client
+   * therefore got a 401 with a `WWW-Authenticate: Negotiate` challenge.
+   * `javax.servlet.http.HttpServlet` answers 405 with no challenge instead, so keep the old
+   * behavior here.
+   */
+  @throws[IOException]
+  @throws[ServletException]
+  override protected def doGet(
+      request: HttpServletRequest, response: HttpServletResponse): Unit = {
+    doPost(request, response)
+  }
+
+  /**
    * Bridges the HTTP request to the Thrift processor. This is the same logic as
    * `org.apache.thrift.server.TServlet#doPost` in libthrift 0.16, inlined here because
    * libthrift 0.24's TServlet extends jakarta.servlet.http.HttpServlet, while the shaded
