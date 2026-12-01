@@ -17,6 +17,7 @@
 
 package org.apache.livy.thriftserver
 
+import java.net.{HttpURLConnection, URL}
 import java.sql.{Connection, Date, SQLException, Statement, Timestamp, Types}
 
 import scala.collection.mutable.ArrayBuffer
@@ -723,5 +724,35 @@ class HttpThriftServerSuite extends ThriftServerBaseTest with CommonThriftTests 
     withJdbcConnection { c =>
       getTypeInfoTest(c)
     }
+  }
+}
+
+/**
+ * libthrift 0.16's `TServlet` routed GET and HEAD requests to `doPost`. The javax `HttpServlet`
+ * that `ThriftHttpServlet` extends answers 405 unless `doGet` is overridden, which would hide the
+ * 401 challenge from unauthenticated probes such as load balancer health checks. This suite does
+ * not use JDBC, so it only exercises the servlet's HTTP method handling.
+ */
+class HttpThriftServerMethodSuite extends ThriftServerBaseTest {
+  override def mode: ServerMode.Value = ServerMode.http
+  override def port: Int = 20002
+
+  private def requestStatus(method: String): Int = {
+    val connection = new URL(s"http://localhost:$port/cliservice")
+      .openConnection().asInstanceOf[HttpURLConnection]
+    try {
+      connection.setRequestMethod(method)
+      connection.getResponseCode
+    } finally {
+      connection.disconnect()
+    }
+  }
+
+  test("GET on the Thrift HTTP endpoint is routed to doPost") {
+    assert(requestStatus("GET") != HttpURLConnection.HTTP_BAD_METHOD)
+  }
+
+  test("HEAD on the Thrift HTTP endpoint is routed to doPost") {
+    assert(requestStatus("HEAD") != HttpURLConnection.HTTP_BAD_METHOD)
   }
 }

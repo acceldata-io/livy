@@ -253,6 +253,41 @@
         </exclusion>
       </exclusions>
     </dependency>
+    <!--
+      hive-jdbc 4.1 declares no compile dependencies in its POM, but its classes (Utils,
+      HiveConnection) and hive-service's auth code reference HiveConf and IPStackUtils, which live
+      in hive-common and hive-standalone-metastore-common. Without them the thriftserver
+      integration suites fail at server start (binary) or at the first JDBC connect (HTTP).
+    -->
+    <dependency>
+      <groupId>org.apache.hive</groupId>
+      <artifactId>hive-common</artifactId>
+      <version>${hive.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.hive</groupId>
+      <artifactId>hive-serde</artifactId>
+      <version>${hive.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <!--
+      hive-jdbc calls libthrift's THttpClient in HTTP mode, and libthrift 0.24 only accepts an
+      httpclient5 client. Declare httpclient5/httpcore5 explicitly because the libthrift POM that
+      the ODP repositories serve has no dependencies, so they are not pulled in transitively.
+    -->
+    <dependency>
+      <groupId>org.apache.httpcomponents.client5</groupId>
+      <artifactId>httpclient5</artifactId>
+      <version>${httpclient5.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.httpcomponents.core5</groupId>
+      <artifactId>httpcore5</artifactId>
+      <version>${httpcore5.version}</version>
+      <scope>test</scope>
+    </dependency>
     <dependency>
       <groupId>commons-lang</groupId>
       <artifactId>commons-lang</artifactId>
