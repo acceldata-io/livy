@@ -113,7 +113,7 @@ rm .gitignore
 rm -rf .git
 cd ..
 
-ARCHIVE_NAME_PREFIX="apache-livy-$LIVY_VERSION"
+ARCHIVE_NAME_PREFIX="livy-$LIVY_VERSION"
 SRC_ARCHIVE="$ARCHIVE_NAME_PREFIX-src.zip"
 BIN_ARCHIVE="$ARCHIVE_NAME_PREFIX-bin.zip"
 
