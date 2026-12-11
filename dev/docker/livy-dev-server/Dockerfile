@@ -24,7 +24,7 @@ RUN apt-get update \
     && apt-get install -y unzip
 
 ENV LIVY_HOME=${ROOT_PATH}/livy
-ENV LIVY_PACKAGE=apache-livy-${LIVY_VERSION}-bin
+ENV LIVY_PACKAGE=livy-${LIVY_VERSION}-bin
 
 COPY ${LIVY_PACKAGE}.zip ${LIVY_PACKAGE}.zip
 
